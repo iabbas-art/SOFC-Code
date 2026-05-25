@@ -31,6 +31,25 @@ class FittingTests(unittest.TestCase):
         self.assertAlmostEqual(peak.fwhm, 1.2, places=2)
         self.assertGreater(result.r_squared, 0.999)
 
+    def test_duplicate_peak_names_have_distinct_profiles(self):
+        energy = np.linspace(0.0, 10.0, 100)
+        intensity = (
+            pseudo_voigt(energy, 50.0, 3.0, 0.8, 0.5)
+            + pseudo_voigt(energy, 40.0, 7.0, 0.8, 0.5)
+        )
+
+        result = fit_spectrum(
+            energy,
+            intensity,
+            [
+                Peak("main", center=3.0, amplitude=45.0, fwhm=0.9),
+                Peak("main", center=7.0, amplitude=35.0, fwhm=0.9),
+            ],
+            background="none",
+        )
+
+        self.assertEqual(set(result.peak_profiles), {"main", "main_2"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -132,16 +132,21 @@ def fit_spectrum(
         fixed_shirley,
     )
 
-    profiles = {
-        peak.name: pseudo_voigt(
+    profiles: dict[str, NDArray[np.float64]] = {}
+    name_counts: dict[str, int] = {}
+    for peak in fitted_peaks:
+        name_counts[peak.name] = name_counts.get(peak.name, 0) + 1
+        if name_counts[peak.name] == 1:
+            profile_name = peak.name
+        else:
+            profile_name = f"{peak.name}_{name_counts[peak.name]}"
+        profiles[profile_name] = pseudo_voigt(
             x,
             amplitude=peak.amplitude,
             center=peak.center,
             fwhm=peak.fwhm,
             eta=peak.eta,
         )
-        for peak in fitted_peaks
-    }
     fit = fitted_background + np.sum(list(profiles.values()), axis=0)
     residuals = y - fit
     ss_res = float(np.sum(residuals**2))
