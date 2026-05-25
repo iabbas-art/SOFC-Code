@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sofc-xps-fitting"
+version = "0.1.0"
+description = "Utilities for fitting XPS spectra with pseudo-Voigt peak models."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+
+[project.scripts]
+xps-fit = "xps_fitting.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
